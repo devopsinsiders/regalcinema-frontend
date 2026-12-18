@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star, Clock, Calendar, Sparkles, CheckCircle2, Loader2, Armchair } from 'lucide-react';
+import { Star, Clock, Calendar, Sparkles, CheckCircle2, Loader2, Armchair, Play, X } from 'lucide-react';
 import { AUTH_API, CATALOG_API, WALLET_API, apiFetch, formatDateFriendly, formatTime12h } from './api';
 import Navbar from './components/Navbar';
 import AuthModal from './components/AuthModal';
@@ -26,6 +26,25 @@ function FilmReelWatermark() {
   );
 }
 
+function getYoutubeEmbedUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtu.be')) {
+      const id = parsed.pathname.slice(1);
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1` : null;
+    }
+    if (parsed.hostname.includes('youtube.com')) {
+      if (parsed.pathname.startsWith('/embed/')) return `${url}${url.includes('?') ? '&' : '?'}autoplay=1`;
+      const id = parsed.searchParams.get('v');
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1` : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [walletBalance, setWalletBalance] = useState(0);
@@ -38,6 +57,7 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState('');
   const [toast, setToast] = useState('');
   const [posterTilt, setPosterTilt] = useState({ rx: 0, ry: 0 });
+  const [trailerOpen, setTrailerOpen] = useState(false);
 
   async function loadUserAndWallet() {
     const token = localStorage.getItem('regalcinema_token');
@@ -246,6 +266,16 @@ export default function App() {
                         </span>
                         <span>{featuredMovie.genre}</span>
                         <span>• {featuredMovie.language}</span>
+                        {featuredMovie.trailer_url && (
+                          <button
+                            type="button"
+                            onClick={() => setTrailerOpen(true)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-400/15 px-3.5 py-1 text-xs font-bold text-amber-200 transition hover:bg-amber-400 hover:text-[#1A0B0E]"
+                          >
+                            <Play className="h-3 w-3 fill-current" />
+                            Watch Trailer
+                          </button>
+                        )}
                       </div>
 
                       {/* Date Selector */}
@@ -293,35 +323,31 @@ export default function App() {
                 </section>
               )}
 
-              {/* Classic Hall Pricing Plaque */}
-              <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                <div className="mb-5 flex items-center gap-2">
-                  <Armchair className="h-5 w-5 text-amber-400" />
-                  <h2 className="font-marquee text-xl font-bold tracking-wider text-amber-300">
-                    Regal Auditorium • 150 Seats
-                  </h2>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-amber-500/30 bg-[#260E13] p-5 transition duration-300 hover:-translate-y-1 hover:border-amber-400/60">
-                    <div className="font-marquee text-sm font-bold uppercase tracking-wider text-amber-300">
-                      Front Stall (Rows A – C)
+              {/* Compact Box Office Strip */}
+              <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/30 bg-[#260E13]/90 px-5 py-4 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2.5">
+                    <Armchair className="h-5 w-5 shrink-0 text-amber-400" />
+                    <div>
+                      <h2 className="font-marquee text-base font-bold tracking-wider text-amber-300">
+                        Box Office Rates • Regal Auditorium
+                      </h2>
+                      <p className="text-xs text-amber-100/60">150-Seat Vintage Singleplex • 3 Classic Tiers</p>
                     </div>
-                    <div className="mt-1 text-2xl font-black text-amber-50">₹80</div>
-                    <p className="mt-1 text-xs text-amber-100/65">42 seats • Classic front-row energy</p>
                   </div>
-                  <div className="rounded-2xl border border-amber-500/40 bg-[#2D1117] p-5 transition duration-300 hover:-translate-y-1 hover:border-amber-400/70">
-                    <div className="font-marquee text-sm font-bold uppercase tracking-wider text-amber-300">
-                      Dress Circle (Rows D – G)
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-[#1A0B0E] px-3.5 py-2">
+                      <span className="text-xs font-semibold text-amber-200/80">Front Stall (A–C)</span>
+                      <span className="text-sm font-black text-amber-300">₹80</span>
                     </div>
-                    <div className="mt-1 text-2xl font-black text-amber-50">₹120</div>
-                    <p className="mt-1 text-xs text-amber-100/65">60 seats • Eye-level center sound</p>
-                  </div>
-                  <div className="rounded-2xl border border-amber-400/60 bg-gradient-to-br from-[#3B151D] to-[#260E13] p-5 transition duration-300 hover:-translate-y-1 hover:border-amber-300">
-                    <div className="font-marquee text-sm font-bold uppercase tracking-wider text-amber-300">
-                      Balcony (Rows H – J)
+                    <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-[#1A0B0E] px-3.5 py-2">
+                      <span className="text-xs font-semibold text-amber-200/80">Dress Circle (D–G)</span>
+                      <span className="text-sm font-black text-amber-300">₹120</span>
                     </div>
-                    <div className="mt-1 text-2xl font-black text-amber-50">₹160</div>
-                    <p className="mt-1 text-xs text-amber-100/65">48 seats • Elevated royal view</p>
+                    <div className="flex items-center gap-2 rounded-xl border border-amber-400/60 bg-gradient-to-r from-[#3B151D] to-[#260E13] px-3.5 py-2">
+                      <span className="text-xs font-semibold text-amber-100">Balcony (H–J)</span>
+                      <span className="text-sm font-black text-amber-300">₹160</span>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -335,6 +361,55 @@ export default function App() {
         onClose={() => setAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
       />
+
+      {/* Watch Trailer Modal */}
+      {trailerOpen && featuredMovie?.trailer_url && (
+        <div
+          onClick={() => setTrailerOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border-2 border-amber-400/60 bg-[#1A0B0E] shadow-[0_0_50px_rgba(251,191,36,0.25)]"
+          >
+            <div className="flex items-center justify-between border-b border-amber-500/25 px-5 py-3">
+              <div className="font-marquee text-sm font-bold tracking-wider text-amber-300">
+                {featuredMovie.title} — Official Trailer
+              </div>
+              <button
+                type="button"
+                onClick={() => setTrailerOpen(false)}
+                className="rounded-lg p-1 text-amber-200/70 transition hover:bg-amber-400/15 hover:text-amber-200"
+                aria-label="Close trailer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="aspect-video w-full bg-black">
+              {getYoutubeEmbedUrl(featuredMovie.trailer_url) ? (
+                <iframe
+                  src={getYoutubeEmbedUrl(featuredMovie.trailer_url)}
+                  title={`${featuredMovie.title} Trailer`}
+                  className="h-full w-full"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center">
+                  <a
+                    href={featuredMovie.trailer_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-[#1A0B0E]"
+                  >
+                    Open Trailer in New Tab
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
