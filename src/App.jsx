@@ -215,9 +215,6 @@ export default function App() {
                         />
                         <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-amber-200/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                       </div>
-                      <div className="mt-2 rounded-lg bg-amber-400 py-1 text-center font-marquee text-[11px] font-black uppercase tracking-[0.2em] text-[#1A0B0E]">
-                        Housefull Entertainment
-                      </div>
                     </div>
 
                     {/* Movie Details & 5 Daily Showtimes */}
