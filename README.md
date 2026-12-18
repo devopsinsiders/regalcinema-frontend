@@ -1,16 +1,16 @@
-# RegalCinema Frontend
+# 🎬 RegalCinema Frontend
 
-Web application for **RegalCinema — Vintage Singleplex**, built with React, Vite, and Tailwind CSS, and served via Nginx in production.
+Web application for **RegalCinema — Vintage Singleplex**, built with **React**, **Vite**, and **Tailwind CSS**, and served via **Nginx** in production.
 
-## Features
+## ✨ Features
 
-- Vintage singleplex UI with maroon-and-gold theme
-- Movie & showtime browsing backed by `catalog-service`
-- Interactive 150-seat auditorium map with real-time 7-minute seat locking (`booking-service`)
-- Integrated Regal Wallet top-up and one-tap ticket checkout (`wallet-service`)
-- Gate pass QR code ticket view & cancellation support (`qrcode.react`)
+- 🎭 Vintage singleplex UI with maroon-and-gold theme
+- 🍿 Movie & showtime browsing backed by `catalog-service`
+- 💺 Interactive 150-seat auditorium map with real-time 7-minute seat locking (`booking-service`)
+- 💳 Integrated Regal Wallet top-up and one-tap ticket checkout (`wallet-service`)
+- 🎟️ Gate pass QR code ticket view & cancellation support (`qrcode.react`)
 
-## Build-Time / Environment Configuration
+## ⚙️ Build-Time / Environment Configuration
 
 | Variable | Description | Default |
 | :--- | :--- | :--- |
@@ -19,9 +19,9 @@ Web application for **RegalCinema — Vintage Singleplex**, built with React, Vi
 | `VITE_WALLET_API` | Wallet service base URL | `https://regalcinema-wallet.devopsinsiders.com` |
 | `VITE_BOOKING_API` | Booking service base URL | `https://regalcinema-booking.devopsinsiders.com` |
 
-## Running Locally & with Docker
+## 🚀 Running Locally & with Docker
 
-### Docker (Nginx)
+### 🐳 Docker (Nginx)
 ```bash
 docker build \
   --build-arg VITE_AUTH_API="https://regalcinema-auth.devopsinsiders.com" \
@@ -32,7 +32,7 @@ docker build \
 docker run -p 8080:80 regalcinema-frontend
 ```
 
-### Local Development
+### 💻 Local Development
 ```bash
 npm install
 npm run dev
